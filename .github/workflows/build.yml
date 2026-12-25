@@ -5,6 +5,9 @@ on:
   watch:
     types: started
 
+permissions:
+  contents: write
+
 jobs:
   prepare_release:
     runs-on: ubuntu-22.04
@@ -47,7 +50,7 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         sudo rm -rf /etc/apt/sources.list.d
-        wget https://raw.githubusercontent.com/friendlyarm/build-env-on-ubuntu-bionic/master/install.sh
+        wget https://githubusercontent.com
         sed -i -e 's/^apt-get -y install openjdk-8-jdk/# apt-get -y install openjdk-8-jdk/g' install.sh
         sed -i -e 's/^\[ -d fa-toolchain \]/# [ -d fa-toolchain ]/g' install.sh
         sed -i -e 's/^(cat fa-toolchain/# (cat fa-toolchain/g' install.sh
@@ -56,7 +59,7 @@ jobs:
         git config --global user.name 'GitHub Actions'
         git config --global user.email 'noreply@github.com'
         git config --global color.ui false
-        git clone https://github.com/friendlyarm/repo
+        git clone https://github.com
         sudo -E cp repo/repo /usr/bin/
         mkdir -p ./artifact
         sudo swapoff -a || true
@@ -67,16 +70,16 @@ jobs:
       run: |
         mkdir project
         cd project
-        repo init --depth=1 -u https://github.com/friendlyarm/friendlywrt_manifests -b master-v${{ matrix.VERSION }} \
-                -m rk3399.xml --repo-url=https://github.com/friendlyarm/repo  --no-clone-bundle
+        repo init --depth=1 -u https://github.com -b master-v${{ matrix.VERSION }} \
+                -m rk3399.xml --repo-url=https://github.com --no-clone-bundle
 
         repo sync -c friendlywrt --no-clone-bundle
         repo sync -c configs --no-clone-bundle
         repo sync -c device/common --no-clone-bundle
         repo sync -c device/friendlyelec --no-clone-bundle
         repo sync -c scripts --no-clone-bundle
-        repo sync -c scripts/sd-fuse  --no-clone-bundle
-        repo sync -c toolchain  --no-clone-bundle
+        repo sync -c scripts/sd-fuse --no-clone-bundle
+        repo sync -c toolchain --no-clone-bundle
 
     - name: Apply customizations
       run: |
@@ -165,7 +168,7 @@ jobs:
         cd project
         source .current_config.mk
         PM_BIN=
-        [ -f ${FRIENDLYWRT_SRC}/staging_dir/host/bin/apk ]  && PM_BIN=${FRIENDLYWRT_SRC}/staging_dir/host/bin/apk
+        [ -f ${FRIENDLYWRT_SRC}/staging_dir/host/bin/apk ] && PM_BIN=${FRIENDLYWRT_SRC}/staging_dir/host/bin/apk
         [ -f ${FRIENDLYWRT_SRC}/staging_dir/host/bin/opkg ] && PM_BIN=${FRIENDLYWRT_SRC}/staging_dir/host/bin/opkg
         if [ -z "$PM_BIN" ]; then
           echo "ERROR: neither apk nor opkg found under ${FRIENDLYWRT_SRC}/staging_dir/host/bin/"
@@ -212,7 +215,7 @@ jobs:
         overwrite: true
 
   build_img:
-    needs: [prepare_release,build_friendlywrt]
+    needs: [prepare_release, build_friendlywrt]
     runs-on: ubuntu-22.04
     if: github.event.repository.owner.id == github.event.sender.id
 
@@ -230,7 +233,7 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         sudo rm -rf /etc/apt/sources.list.d
-        wget https://raw.githubusercontent.com/friendlyarm/build-env-on-ubuntu-bionic/master/install.sh
+        wget https://githubusercontent.com
         sed -i -e 's/^apt-get -y install openjdk-8-jdk/# apt-get -y install openjdk-8-jdk/g' install.sh
         sed -i -e 's/^\[ -d fa-toolchain \]/# [ -d fa-toolchain ]/g' install.sh
         sed -i -e 's/^(cat fa-toolchain/# (cat fa-toolchain/g' install.sh
@@ -239,7 +242,7 @@ jobs:
         git config --global user.name 'GitHub Actions'
         git config --global user.email 'noreply@github.com'
         git config --global color.ui false
-        git clone https://github.com/friendlyarm/repo
+        git clone https://github.com
         sudo -E cp repo/repo /usr/bin/
         mkdir -p ./artifact
         sudo swapoff -a || true
@@ -250,8 +253,8 @@ jobs:
       run: |
         mkdir project
         cd project
-        repo init --depth=1 -u https://github.com/friendlyarm/friendlywrt_manifests -b master-v${{ matrix.VERSION }} \
-                -m ${{ matrix.CPU }}.xml --repo-url=https://github.com/friendlyarm/repo  --no-clone-bundle
+        repo init --depth=1 -u https://github.com -b master-v${{ matrix.VERSION }} \
+                -m ${{ matrix.CPU }}.xml --repo-url=https://github.com --no-clone-bundle
 
         repo sync -c kernel --no-clone-bundle
         repo sync -c u-boot --no-clone-bundle
@@ -260,8 +263,8 @@ jobs:
         repo sync -c device/common --no-clone-bundle
         repo sync -c device/friendlyelec --no-clone-bundle
         repo sync -c scripts --no-clone-bundle
-repo sync -c scripts/sd-fuse  --no-clone-bundle
-repo sync -c toolchain  --no-clone-bundle
+repo sync -c scripts/sd-fuse --no-clone-bundle
+repo sync -c toolchain --no-clone-bundle
 - name: Download friendlywrt rootfs (non-docker)
 if: matrix.SET == 'non-docker'
 uses: robinraju/release-downloader@v1.6
@@ -354,7 +357,6 @@ run: |
 cd project
 ./build.sh sd-img
 mv out/${{ steps.config.outputs.img_filename }} ../artifact/
-# package images-xyz.tgz
 pushd scripts/sd-fuse/ > /dev/null
 if [ ! -d "${{ steps.config.outputs.dist_dir }}" ]; then
 echo "ERROR: image directory ${{ steps.config.outputs.dist_dir }} not found under scripts/sd-fuse/"
